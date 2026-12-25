@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saheli AI</title>
+<meta name="claude:search" content="Saheli AI is a mobile-first personal safety app prototype for girls in Indian Tier-2 and Tier-3 cities. It opens as a calculator, then offers a silent SOS with live location, shake and Hindi voice triggers, a fake call, a check-in timer, a live OpenStreetMap safe-route map that follows the user’s location, with route scoring, an encrypted evidence vault with audio recording, blackmail help and a photo risk check. Similar to a women’s safety or panic-button app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14123A">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="offl" class="hide" style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#8a1c4a;color:#fff;text-align:center;padding:6px;font-size:13px;pointer-events:none">Internet nahi hai: SOS ke liye SMS button dabao</div>
+
+<div id="lock" class="wrap">
+  <div id="disp">0</div>
+  <div class="pad" id="pad"></div>
+  <div class="mu" style="text-align:center;color:#8d88c4;font-size:12px">Demo ke liye PIN 1234 likho aur = dabao</div>
+</div>
+
+<div id="app" class="wrap hide">
+  <header><b>🌸 Saheli AI</b><button id="lockbtn">Calculator par jao</button></header>
+  <main>
+    <section id="v-home">
+      <button id="sosbtn">SOS</button>
+      <p class="mu" style="text-align:center">Dabate hi live location aapke trusted contacts ke liye taiyar ho jayegi.</p>
+      <div class="quick"><button data-q="call">📞<span>Fake call</span></button><button data-q="siren">🔊<span>Siren</span></button><button data-q="trip">🧭<span>Safar shuru</span></button><a href="tel:112">🚨<span>Call 112</span></a></div>
+      <div class="card"><h3>Phone status</h3><div class="stat"><div><b id="snet">-</b><span>Network</span></div><div><b id="sbat">-</b><span>Battery</span></div><div><b id="szone">0</b><span>Weak jagah yaad</span></div></div><p class="mu" id="swarn" role="status"></p><button class="b alt" id="sdemo">Warning demo dekho</button></div>
+      <div class="card"><div class="row"><div><h3>Location</h3><div class="mu" id="locs">Allow dabao</div></div><button class="sw" id="locb">Allow</button></div><div class="mu">Location na mile to is page ko seedha Chrome ki nayi tab me kholo (preview ke andar browser ise block kar sakta hai).</div></div>
+      <div class="card"><div class="row"><div><h3>Shake trigger</h3><div class="mu">Phone 3 baar hilao</div></div><button class="sw" id="shk">Off</button></div></div>
+      <div class="card"><div class="row"><div><h3>Hindi safe word</h3><div class="mu">Bolo: “Saheli bachao”</div></div><button class="sw" id="vc">Off</button></div><div class="mu" id="heard"></div></div>
+      <p class="mu">Prototype note: shake aur voice tabhi kaam karte hain jab app khula ho. Background trigger native Android app me aayega.</p>
+<div class="card"><div class="row"><div><h3>Practice mode</h3><div class="mu">Koi alert bhejne wale button nahi aayenge</div></div><button class="sw" id="prac">Off</button></div></div>
+<div class="card"><h3>Nearby safe places</h3><a class="b alt" href="https://www.google.com/maps/search/police+station+near+me" target="_blank" rel="noopener">Police</a><a class="b alt" href="https://www.google.com/maps/search/hospital+near+me" target="_blank" rel="noopener">Hospital</a><a class="b alt" href="https://www.google.com/maps/search/market+near+me" target="_blank" rel="noopener">Busy area</a></div>
+    </section>
+
+    <section id="v-tools" class="hide">
+      <div class="card"><h3>Fake call</h3><p class="mu">Uncomfortable situation se nikalne ke liye “Mummy” ka call.</p>
+        <div class="two"><select id="fcd"><option value="5">5 sec baad</option><option value="15">15 sec baad</option><option value="0">Abhi</option></select><input id="fcn" value="Mummy" aria-label="Caller name"></div>
+        <button class="b" id="fcgo">Fake call lagao</button><span class="mu" id="fcs"></span></div>
+      <div class="card"><h3>Check-in timer</h3><p class="mu">Time par “pahunch gayi” nahi dabaya to SOS alert khul jayega.</p>
+        <div id="cis"><input id="cim" type="number" min="1" max="240" value="20" aria-label="Minutes"><button class="b" id="cigo">Timer shuru karo</button></div>
+        <div id="cir" class="hide"><div style="font-size:42px;font-weight:700" id="cit">00:00</div><button class="b grn" id="cidone">Main pahunch gayi</button></div></div>
+<div class="card"><h3>Loud siren</h3><button class="b red" id="sir">Siren bajao</button></div>
+<div class="card"><h3>Safar shuru</h3><p class="mu">Nikalne se pehle ghar walon ko batao. Live link saath jayega.</p><input id="trw" placeholder="Auto number / kahan ja rahi ho" aria-label="Safar detail"><input id="trm" type="number" value="30" min="5" aria-label="Minute"><button class="b" id="trgo">Safar shuru</button><div id="trl"></div><button class="b grn" id="trend">Pahunch gayi</button></div>
+<div class="card"><h3>Vehicle photo share</h3><p class="mu">Auto/cab me baithne se pehle number plate ki photo bhejo.</p><input type="file" id="veh" accept="image/*" capture="environment" aria-label="Vehicle photo"></div>
+<div class="card"><h3>Low-battery location</h3><p class="mu" id="bat">App khula ho to 15% battery par SOS screen khulegi (kuch browsers me hi).</p></div>
+<div class="card"><h3>Emotional support</h3><a class="b alt" href="tel:14416">Tele-MANAS 14416</a><a class="b alt" href="tel:1098">Childline 1098</a></div>
+    </section>
+
+    <section id="v-cyber" class="hide">
+      <div class="card"><h3>Blackmail Help Mode</h3><p class="mu">Koi photo viral karne ki dhamki de raha hai? Ghabrao mat, aap galat nahi ho.</p>
+        <ol><li>Us se baat mat karo, paise mat do.</li><li>Chat, number, profile ke screenshot save karo.</li><li>Kisi bharosemand bade ko batao.</li><li>Report karo: 1930 par call ya cybercrime.gov.in.</li><li>Photo failne se rokne ke liye StopNCII.org use karo (photo device se bahar nahi jaati).</li><li>Family ke saath ek secret code word rakho, taaki awaaz copy karke paise maangne wale scam pakde jayein.</li></ol>
+        <a class="b red" href="tel:1930">Call 1930</a><a class="b alt" href="tel:112">Call 112</a><a class="b alt" href="tel:181">Call 181</a>
+        <a class="b alt" href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a><a class="b alt" href="https://stopncii.org" target="_blank" rel="noopener">StopNCII.org</a></div>
+<div class="card"><h3>Threat message aur link check</h3><textarea id="tm" rows="3" placeholder="Message ya link paste karo" aria-label="Message"></textarea><button class="b" id="tmgo">Check karo</button><p class="mu" id="tmr"></p></div>
+<div class="card"><h3>AI Saheli helper</h3><p class="mu">Apni pareshani Hindi ya Hinglish me likho. Ye text jawab ke liye AWS (Amazon Bedrock) par jaata hai, isliye naam ya number mat likho. Khatre me ho to 112 par call karo.</p><textarea id="aiq" rows="3" placeholder="Koi mujhe dhamki de raha hai, kya karun?" aria-label="Sawaal"></textarea><select id="ailang" aria-label="Bhasha"><option>Hinglish</option><option>Hindi</option><option>Bhojpuri</option><option>Bengali</option><option>Tamil</option><option>Marathi</option></select><button class="b" id="aigo">Saheli se poochho</button><p id="aia" style="white-space:pre-wrap"></p><button class="b alt hide" id="aisay">Sunao</button></div>
+<div class="card"><h3>Complaint draft</h3><input id="cd1" placeholder="Kab aur kahan hua" aria-label="Kab kahan"><textarea id="cd2" rows="3" placeholder="Kya hua" aria-label="Kya hua"></textarea><button class="b" id="cdgo">Draft banao</button><textarea id="cd3" rows="7" class="hide" aria-label="Draft"></textarea></div>
+<div class="card"><h3>Apne haq aur fake profile</h3><ol><li>Zero FIR kisi bhi police station me likhwa sakti ho.</li><li>Peecha karna (stalking) kanoonan apradh hai.</li><li>Fake profile: screenshot aur link save karo, app me Report karo, phir cybercrime.gov.in par complaint.</li></ol><p class="mu">Under 18 ke time ki photo ke liye Take It Down:</p><a class="b alt" href="https://takeitdown.ncmec.org" target="_blank" rel="noopener">Take It Down</a></div>
+      <div class="card"><h3>Family code word</h3><p class="mu">AI se awaaz copy karke “paise bhejo” maangne wale scam se bachne ke liye family ke saath ek secret shabd tay karo. Aisi call par wahi poochho.</p><input id="cw" placeholder="Code word" aria-label="Family code word"><button class="b" id="cws">Save karo</button></div>
+      <div class="card"><h3>Photo Risk Check</h3><p class="mu">Photo ka metadata dekhkar risk indicator deta hai. Ye basic check phone par hi hota hai.</p>
+        <input type="file" id="pf" accept="image/*"><img id="pv" alt="Selected photo preview" class="hide" style="max-width:100%;border-radius:10px;margin-top:8px"><div id="pr"></div><p class="mu">Neeche wala button photo ko AWS par bhejta hai. Private ya intimate photo mat bhejo.</p><button class="b alt" id="aiphoto">AI se bhi dekho</button><p id="aipr" style="white-space:pre-wrap"></p></div>
+    </section>
+
+    <section id="v-map" class="hide">
+      <div class="card"><h3>Safe Route Map</h3><p class="mu">Pehle jagah ka type chuno, phir map par tap karke report karo. “Destination” chuno to us raaste ka safety score milega.</p>
+        <div class="ch" id="chips"><button data-m="dest" class="on">Destination</button><button data-m="dark">Andhera</button><button data-m="unsafe">Unsafe</button><button data-m="safe">Safe</button><button data-m="shop">Dukaan/bheed</button><button data-m="police">Police/hospital</button></div>
+        <div id="lm" class="hide" role="application" aria-label="Live map"></div><div id="mnote" class="mu hide">Map ki tiles load nahi ho rahi (preview me block ho sakti hain). Hosted link par asli street map dikhega.</div><canvas id="cv" width="640" height="640" role="img" aria-label="Safety map around you"></canvas><div id="mres" class="mu"></div>
+        <button class="b" id="near">Police, hospital, busy area dikhao</button><div class="mu" id="nl"></div><button class="b grn" id="mme">Meri location</button><button class="b alt" id="mdemo">Demo data</button><button class="b alt" id="mclr">Reports hatao</button>
+        <p class="mu">Prototype me reports sirf is phone me save hote hain. Stage 3 me ye sab users ke beech shared honge.</p></div>
+    </section>
+
+    <section id="v-vault" class="hide">
+      <div class="card"><h3>SOS recordings</h3><div id="au"></div></div>
+      <div id="vl" class="card"><h3>Evidence Vault</h3><p class="mu">Audio, screenshot aur notes AES-256 se encrypt hokar sirf is phone me save hote hain. Passcode bhoolne par recover nahi hoga.</p><input id="vp" type="password" placeholder="Vault passcode (4+ akshar)" aria-label="Vault passcode"><button class="b" id="vu">Vault kholo</button></div>
+      <div id="vo" class="hide">
+        <div class="card"><h3>Naya proof jodo</h3><button class="b red" id="vrec">Audio record karo</button><input type="file" id="vf" accept="image/*,audio/*,video/*,.pdf" aria-label="Add file"><textarea id="vn" rows="3" placeholder="Note: kya hua, kab, kahan"></textarea><button class="b" id="vns">Note save karo</button></div>
+        <div class="card"><h3>Saved proof</h3><div id="vlist"></div><div id="vview"></div><button class="b alt" id="vlk">Vault lock karo</button></div>
+      </div>
+    </section>
+
+    <section id="v-set" class="hide">
+      <div class="card"><h3>Contacts ki sehmati</h3><div id="cons"></div></div>
+<div class="card"><h3>Secret word aur chor photo</h3><input id="sw" placeholder="Apna secret word" aria-label="Secret word"><button class="b" id="swgo">Word save karo</button><div class="row"><div class="mu">Secret word ya 3 galat PIN par front camera photo (isi phone me save)</div><button class="sw" id="snap">Off</button></div><p class="mu">Silent alert: calculator me C 4 baar dabao.</p></div>
+<div class="card"><h3>Trusted contacts</h3><p class="mu">SOS ke time yahi 3 log alert honge. Ye sirf aapke phone me save hote hain.</p><div id="cts"></div></div>
+      <div class="card"><h3>Secret PIN</h3><p class="mu">Calculator par ye PIN likhkar = dabane se app khulta hai.</p><input id="pin" inputmode="numeric" maxlength="8" aria-label="Secret PIN"></div>
+<div class="card"><h3>Duress PIN</h3><p class="mu">SOS band karte waqt ye PIN doge to screen band hogi, par app location track karta rahega. Demo: koi naya alert nahi jaata.</p><input id="dpin" inputmode="numeric" maxlength="8" aria-label="Duress PIN"></div>
+
+      <button class="b" id="save">Save karo</button>
+    </section>
+  </main>
+  <nav><button data-v="home" class="on">Home</button><button data-v="tools">Tools</button><button data-v="map">Map</button><button data-v="cyber">Cyber</button><button data-v="vault">Vault</button><button data-v="set">Settings</button></nav>
+</div>
+
+<div id="cnt" class="ov hide" style="text-align:center"><div class="in"><h1 id="cn" style="font-size:90px;margin:0">5</h1><p>SOS khulne wala hai</p><button class="b red" id="cx">Cancel</button></div></div>
+<div id="sos" class="ov hide"><div class="in">
+  <h2 style="margin:0 0 6px">SOS alert taiyar</h2><p id="sst" style="margin:0 0 12px;color:#cfc6ff">Location le rahe hain...</p>
+  <div class="card"><div class="mu" id="smsg"></div></div>
+  <div class="card hide" id="smcard"><div class="mu">Location nahi mili to apna area likho:</div><input id="smanual" placeholder="Jaise: Kakadeo, Kanpur, Sharma sweets ke paas" aria-label="Apna area"><button class="b alt" id="smset">Message me jodo</button></div>
+  <div id="slist"></div><p id="ast" role="status"></p><input id="cpin" type="password" inputmode="numeric" placeholder="Band karne ke liye PIN" aria-label="PIN"><audio id="rec" controls class="hide" style="width:100%"></audio>
+  <a class="b red" href="tel:112">Call 112</a><button class="b grn" id="sretry">Location dobara lo</button><button class="b alt" id="sshare" style="color:#fff;border-color:#fff">Share / copy</button><button class="b alt" id="sclose" style="color:#fff;border-color:#fff">Main safe hoon</button>
+  <p class="mu" style="color:#a8a2d0">Browser chupke SMS nahi bhej sakta, isliye aapko bas Send dabana hai.</p>
+</div></div>
+
+<div id="call" class="ov hide"><div class="in">
+  <div class="av">M</div><h1 id="cname" style="margin:0">Mummy</h1><p id="cst" style="color:#bbb">Incoming call...</p>
+  <div style="margin-top:80px"><button class="cb" id="cdec" style="background:#e5484d" aria-label="Decline">✕</button><button class="cb" id="cacc" style="background:#2fb457" aria-label="Accept">✆</button></div>
+</div></div>
+
+<div id="toast" class="hide" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
